@@ -62,6 +62,12 @@ export class ToolsComponent {
       desc: '粘贴或上传 Markdown，预览后通过浏览器打印导出为 PDF',
       path: '/md-to-pdf',
       icon: 'md-pdf'
+    },
+    {
+      title: '墙面画廊',
+      desc: '画廊墙自由排版、毫米级自动标注与实景预览工具',
+      path: '/wall-gallery',
+      icon: 'wall-gallery'
     }
   ];
 }

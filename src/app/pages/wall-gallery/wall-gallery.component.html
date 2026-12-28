@@ -1,0 +1,265 @@
+<div class="wall-gallery-shell" id="wallGalleryShell">
+  <div id="toast" class="toast">提示</div>
+
+  <div class="app-root">
+    <!-- ================= 顶部栏 (48px，极简图标化减负) ================= -->
+    <header class="top-header">
+      <div class="header-left">
+        <a routerLink="/tools" class="back-link" title="返回 Tools">‹ Tools</a>
+        <span class="v-divider"></span>
+        <div class="brand">
+          <!-- 极简蒙德里安几何小图标 -->
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="14" height="14" rx="2" stroke="#18181b" stroke-width="1.3"/>
+            <line x1="7.5" y1="1" x2="7.5" y2="15" stroke="#18181b" stroke-width="1.2"/>
+            <line x1="1" y1="9.5" x2="7.5" y2="9.5" stroke="#18181b" stroke-width="1.2"/>
+            <line x1="7.5" y1="6" x2="15" y2="6" stroke="#18181b" stroke-width="1.2"/>
+          </svg>
+          <span class="brand-title">墙面画廊</span>
+        </div>
+        <div id="slotSwitcher" class="seg" role="group" title="自动保存至浏览器本地">
+          <button data-slot="0" class="active">方案 1</button>
+          <button data-slot="1">方案 2</button>
+          <button data-slot="2">方案 3</button>
+        </div>
+        <span id="autosaveDot" class="autosave-dot" title="已自动保存"></span>
+      </div>
+
+      <div class="header-center">
+        <div class="seg seg-mode" role="group">
+          <button id="btnModeBlueprint" class="active">蓝图</button>
+          <button id="btnModePreview">实景</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="btnUndo" class="icon-btn bp-only" title="撤销 (⌘Z / Ctrl+Z)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+          </svg>
+        </button>
+        <button id="btnRedo" class="icon-btn bp-only" title="重做 (⇧⌘Z / Ctrl+Shift+Z)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>
+          </svg>
+        </button>
+        <button id="btnClear" class="icon-btn bp-only" title="清空当前方案画布">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          </svg>
+        </button>
+        <span class="v-divider bp-only"></span>
+        <button id="btnExport" class="btn bp-only">坐标</button>
+        <button id="btnExportPng" class="btn btn-primary">导出 PNG</button>
+      </div>
+    </header>
+
+    <!-- ================= 主体区域 ================= -->
+    <div class="main-body">
+      <!-- 左侧边栏：去卡片化 (实景模式下自动整体隐藏) -->
+      <aside id="leftSidebar" class="sidebar">
+        <!-- 1. 墙面尺寸 -->
+        <section class="panel-sec">
+          <div class="sec-head">
+            <span class="sec-title">墙面尺寸</span>
+            <span class="sec-unit">单位: cm</span>
+          </div>
+          <div class="grid-2">
+            <label class="micro-field" title="墙面宽度 (30–500 cm)">
+              <span class="micro-prefix">W</span>
+              <input id="inpWallW" class="micro-input" type="number" min="30" max="500" step="0.5" value="80" />
+            </label>
+            <label class="micro-field" title="墙面高度 (50–400 cm)">
+              <span class="micro-prefix">H</span>
+              <input id="inpWallH" class="micro-input" type="number" min="50" max="400" step="0.5" value="215" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 2. 画框规格 (A–F) -->
+        <section class="panel-sec">
+          <div class="sec-head">
+            <span class="sec-title">画框规格 (A–F)</span>
+            <button id="btnAddSpec" class="sec-action-link">+ 新增</button>
+          </div>
+          <div id="specList" class="spec-list"></div>
+        </section>
+
+        <!-- 3A. 当前选中 (单选动态显示) -->
+        <section id="selSingleSec" class="panel-sec hidden">
+          <div class="sec-head">
+            <span class="sec-title">当前选中</span>
+            <span id="selMeta" class="mono" style="font-size:11px; color:var(--text-main); font-weight:600;"></span>
+          </div>
+          <div class="grid-2">
+            <label class="micro-field" title="左距 X (cm)">
+              <span class="micro-prefix">X</span>
+              <input id="inpSelX" class="micro-input" type="number" step="0.1" />
+            </label>
+            <label class="micro-field" title="顶距 Y (cm)">
+              <span class="micro-prefix">Y</span>
+              <input id="inpSelY" class="micro-input" type="number" step="0.1" />
+            </label>
+          </div>
+          <div class="grid-2">
+            <button id="btnRotateSel" class="btn btn-subtle">旋转 90° (R)</button>
+            <button id="btnDeleteSel" class="btn">删除 (Del)</button>
+          </div>
+        </section>
+
+        <!-- 3B. 当前选中 (多选动态显示) -->
+        <section id="selMultiSec" class="panel-sec hidden">
+          <div class="sec-head">
+            <span id="multiCountText" class="sec-title" style="color:var(--text-main);">已选 2 个画框</span>
+          </div>
+          <div class="grid-4">
+            <button class="btn btn-subtle" style="padding:0;" data-align="left" title="左对齐">左</button>
+            <button class="btn btn-subtle" style="padding:0;" data-align="right" title="右对齐">右</button>
+            <button class="btn btn-subtle" style="padding:0;" data-align="top" title="顶对齐">顶</button>
+            <button class="btn btn-subtle" style="padding:0;" data-align="bottom" title="底对齐">底</button>
+          </div>
+          <button id="btnDeleteMulti" class="btn">批量删除</button>
+        </section>
+
+        <!-- 4. 排版与整体 -->
+        <section class="panel-sec">
+          <div class="sec-head">
+            <span class="sec-title">排版与整体</span>
+          </div>
+          <div class="inline-row">
+            <span>目标净间距</span>
+            <label class="micro-field" style="width:82px;">
+              <input id="inpTargetGap" class="micro-input" type="number" min="0.5" max="30" step="0.5" value="5.0" style="text-align:center;" />
+            </label>
+          </div>
+          <label class="toggle-row">
+            <span>智能吸附</span>
+            <span class="toggle-switch">
+              <input id="chkSnap" type="checkbox" checked />
+              <span class="toggle-track"></span>
+            </span>
+          </label>
+          <label class="toggle-row">
+            <span>显示视觉中心</span>
+            <span class="toggle-switch">
+              <input id="chkVisualCenter" type="checkbox" checked />
+              <span class="toggle-track"></span>
+            </span>
+          </label>
+          <div class="grid-2" style="margin-top:2px;">
+            <button id="btnGroupMove" class="btn" title="锁定整组画框同步移动 (G)">整体移动 (G)</button>
+            <button id="btnCenterH" class="btn" title="整组水平居中">水平居中</button>
+          </div>
+          <div id="groupActiveNote" class="group-note hidden">
+            整体移动已开启：拖拽画框或虚线框即可整组平移，自动吸附中轴与 145/150 视觉高度。
+          </div>
+        </section>
+      </aside>
+
+      <!-- 右侧画布视口 -->
+      <main id="viewportWrap" class="viewport-wrap">
+        <div id="canvasViewport" class="canvas-viewport">
+          <div class="stage-centerer">
+            <!-- 舞台 A：毫米级尺寸蓝图 -->
+            <div id="blueprintStage" class="blueprint-stage">
+              <div id="blueprintWall" class="blueprint-wall"></div>
+              <svg id="annotationSvg" class="annotation-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="annotationLabels" class="annotation-labels"></div>
+              <div id="bpFramesLayer" class="bp-frames-layer"></div>
+              <div id="gapLabels" class="gap-labels"></div>
+              <svg id="guidesSvg" class="guides-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="marqueeBox" class="marquee-box"></div>
+            </div>
+
+            <!-- 舞台 B：纯白实景预览 (全屏画廊化) -->
+            <div id="previewStage" class="preview-stage hidden">
+              <svg id="previewSvg" class="preview-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="previewFramesLayer" class="preview-frames-layer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 实景模式底部悬浮毛玻璃胶囊条 -->
+        <div id="previewDock" class="preview-dock hidden">
+          <div class="dock-group">
+            <span class="dock-label">左</span>
+            <div id="leftEdgeSeg" class="dock-seg" role="group">
+              <button data-edge="door" class="active">门</button>
+              <button data-edge="outer">阳角</button>
+              <button data-edge="inner">阴角</button>
+            </div>
+          </div>
+          <span class="v-divider"></span>
+          <div class="dock-group">
+            <span class="dock-label">右</span>
+            <div id="rightEdgeSeg" class="dock-seg" role="group">
+              <button data-edge="door" class="active">门</button>
+              <button data-edge="outer">阳角</button>
+              <button data-edge="inner">阴角</button>
+            </div>
+          </div>
+          <span class="v-divider"></span>
+          <div class="dock-group">
+            <span class="dock-label">光</span>
+            <div id="lightingSeg" class="dock-seg" role="group">
+              <button data-light="side" class="active">侧光</button>
+              <button data-light="spot">顶光</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 左下角图例 (仅蓝图模式) -->
+        <div id="statusLegend" class="status-legend">
+          <span class="legend-unit">单位: cm</span>
+          <span><span class="legend-dot" style="background:var(--sem-green);"></span><span id="legendGapText">5.0</span></span>
+          <span><span class="legend-dot" style="background:var(--sem-amber);"></span>偏差</span>
+          <span><span class="legend-dot" style="background:var(--sem-red);"></span>重叠/越界</span>
+          <span><span class="legend-dot" style="background:var(--sem-rose);"></span>视觉中心</span>
+          <span style="color:var(--text-faint);">空白拉框多选 · 空格平移</span>
+        </div>
+
+        <!-- 右下角极简缩放条 -->
+        <div class="zoom-pill" title="滚轮缩放 · 点击百分比重置">
+          <button id="btnZoomOut" title="缩小">−</button>
+          <span id="zoomValText" class="zoom-val mono" title="点击重置为 100%">100%</span>
+          <button id="btnZoomIn" title="放大">+</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= 施工坐标弹窗 ================= -->
+  <div id="exportModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:13.5px; font-weight:600;">施工定位坐标表 (cm)</div>
+          <div id="exportMeta" class="mono" style="font-size:11px; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <button id="btnCloseModal" class="icon-btn" title="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <table>
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>规格</th>
+              <th>宽×高</th>
+              <th class="text-right">左距 X</th>
+              <th class="text-right">顶距 Y</th>
+              <th class="text-right">底距 (距地)</th>
+            </tr>
+          </thead>
+          <tbody id="exportTbody" class="mono"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <span id="exportSummary" class="mono" style="font-size:11px; color:var(--text-muted);"></span>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCloseModal2" class="btn">关闭</button>
+          <button id="btnCopyCoords" class="btn btn-primary">一键复制坐标</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

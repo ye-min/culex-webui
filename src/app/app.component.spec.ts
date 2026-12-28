@@ -102,4 +102,32 @@ describe('Angular 21 application integration', () => {
     fixture.destroy();
   }));
 
+  it('navigates from Tools to Wall Gallery and back cleanly', fakeAsync(() => {
+    localStorage.removeItem('gallery_wall_v7');
+    const fixture = TestBed.createComponent(AppComponent);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+    router.navigateByUrl('/tools');
+    tick();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const link = element.querySelector<HTMLAnchorElement>('a[href="/wall-gallery"]')!;
+    expect(link).toBeTruthy();
+    expect(link.textContent).toContain('墙面画廊');
+    link.click();
+    tick();
+    fixture.detectChanges();
+
+    const gallery = element.querySelector('app-wall-gallery')!.shadowRoot!;
+    expect(gallery.querySelectorAll('.bp-frame').length).toBe(6);
+
+    const backLink = gallery.querySelector<HTMLAnchorElement>('a.back-link')!;
+    backLink.click();
+    tick();
+    fixture.detectChanges();
+    expect(router.url).toBe('/tools');
+    fixture.destroy();
+    localStorage.removeItem('gallery_wall_v7');
+  }));
+
 });

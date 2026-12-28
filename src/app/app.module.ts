@@ -25,6 +25,7 @@ import { IpInfoComponent } from './pages/ip-info/ip-info.component';
 import { TimestampComponent } from './pages/timestamp/timestamp.component';
 import { HashCalcComponent } from './pages/hash-calc/hash-calc.component';
 import { MdToPdfComponent } from './pages/md-to-pdf/md-to-pdf.component';
+import { WallGalleryComponent } from './pages/wall-gallery/wall-gallery.component';
 
 @NgModule({
   declarations: [
@@ -45,7 +46,8 @@ import { MdToPdfComponent } from './pages/md-to-pdf/md-to-pdf.component';
     TimestampComponent,
     HashCalcComponent,
     MdToPdfComponent,
-    SubmarineComponent
+    SubmarineComponent,
+    WallGalleryComponent
   ],
   imports: [
     BrowserModule,

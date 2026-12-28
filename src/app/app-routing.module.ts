@@ -18,6 +18,7 @@ import { IpInfoComponent } from './pages/ip-info/ip-info.component';
 import { TimestampComponent } from './pages/timestamp/timestamp.component';
 import { HashCalcComponent } from './pages/hash-calc/hash-calc.component';
 import { MdToPdfComponent } from './pages/md-to-pdf/md-to-pdf.component';
+import { WallGalleryComponent } from './pages/wall-gallery/wall-gallery.component';
 
 const routes: Routes = [
   { path: '',        component: HomeComponent },
@@ -38,6 +39,7 @@ const routes: Routes = [
   { path: 'hash-calc',     component: HashCalcComponent },
   { path: 'md-to-pdf',    component: MdToPdfComponent },
   { path: 'submarine', component: SubmarineComponent, title: '潜水艇大战' },
+  { path: 'wall-gallery', component: WallGalleryComponent, title: '墙面画廊' },
   { path: '**',            redirectTo: '' }
 ];
 
